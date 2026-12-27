@@ -1,0 +1,311 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-navy: #0B1F3A;
+  --color-brand-blue: #0852a0;
+  --color-brand-sky: #0a9bdc;
+  --color-ice: #eef6fc;
+  --color-surface: #f6f9fc;
+  --color-ink: #132238;
+  --color-muted: #4a5c72;
+  --color-border-soft: #d4e2ee;
+  --font-sans: var(--font-source-sans-3), "Source Sans 3", system-ui, sans-serif;
+  --font-heading: var(--font-bricolage-grotesque), "Bricolage Grotesque", system-ui, sans-serif;
+}
+
+:root {
+  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background-color: #ffffff;
+  color: #132238;
+  font-family: var(--font-source-sans-3), "Source Sans 3", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+/* Remove 300ms tap delay and accidental double-tap zoom across mobile platforms */
+a, button, input, select, textarea, [role="tab"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(10, 155, 220, 0.16);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-bricolage-grotesque), "Bricolage Grotesque", system-ui, sans-serif;
+  color: #0B1F3A;
+}
+
+/* Strong, consistent keyboard focus indicator */
+:focus-visible {
+  outline: 3px solid #0a9bdc;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: #0B1F3A;
+  color: #ffffff;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+/* ============================================================
+   Editorial Motion System — GPU-accelerated transform + opacity
+   No endless background gradients, no pulsing floating buttons.
+   ============================================================ */
+
+@keyframes studio-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes studio-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes studio-page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes studio-frame-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes studio-accent-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes studio-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes studio-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes studio-drawer-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes studio-sheet-in {
+  from {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes studio-slide-next {
+  from {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes studio-slide-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-studio-rise {
+  animation: studio-rise 0.65s var(--ease-studio) both;
+}
+
+.animate-studio-fade {
+  animation: studio-fade 0.35s var(--ease-studio) both;
+}
+
+.animate-studio-page {
+  animation: studio-page-in 0.38s var(--ease-studio) both;
+}
+
+.animate-studio-frame {
+  animation: studio-frame-settle 0.85s var(--ease-studio) both;
+}
+
+.animate-studio-accent {
+  transform-origin: left center;
+  animation: studio-accent-draw 0.55s var(--ease-studio) both;
+}
+
+.animate-studio-backdrop {
+  animation: studio-backdrop-in 0.22s ease-out both;
+}
+
+.animate-studio-modal {
+  animation: studio-modal-in 0.28s var(--ease-studio) both;
+}
+
+.animate-studio-drawer {
+  animation: studio-drawer-in 0.24s var(--ease-studio) both;
+}
+
+.animate-studio-sheet {
+  animation: studio-sheet-in 0.3s var(--ease-studio) both;
+}
+
+.animate-studio-slide-next {
+  animation: studio-slide-next 0.28s var(--ease-studio) both;
+}
+
+.animate-studio-slide-prev {
+  animation: studio-slide-prev 0.28s var(--ease-studio) both;
+}
+
+/* Tactile studio cards & buttons */
+.studio-card {
+  transition:
+    transform 0.32s var(--ease-studio),
+    box-shadow 0.32s var(--ease-studio),
+    border-color 0.28s var(--ease-studio);
+}
+
+.studio-card:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 14px 32px -18px rgba(11, 31, 58, 0.24);
+  border-color: rgba(10, 155, 220, 0.55);
+}
+
+.studio-btn {
+  transition:
+    transform 0.2s var(--ease-studio),
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.studio-btn:hover {
+  transform: translate3d(0, -1px, 0);
+}
+
+.studio-btn:active {
+  transform: translate3d(0, 0, 0) scale(0.98);
+}
+
+/* Scroll-reveal transition states */
+.reveal {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.65s var(--ease-studio),
+    transform 0.65s var(--ease-studio);
+}
+
+.reveal-up {
+  transform: translate3d(0, 22px, 0);
+}
+
+.reveal-scale {
+  transform: scale(0.97) translate3d(0, 14px, 0);
+}
+
+.reveal-fade {
+  transform: translate3d(0, 0, 0);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .studio-scroll-progress {
+    display: none !important;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
