@@ -1,0 +1,40 @@
+:root{--blue:#0852a0;--sky:#0a9bdc;--ink:#142234;--pale:#e8f2fb}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#fff}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:14px 5%;border-bottom:4px solid var(--sky)}
+header img{width:210px;display:block}
+nav a{margin-left:24px;text-decoration:none;color:var(--ink)}
+nav a[aria-current]{color:var(--blue);font-weight:700}
+#menu{display:none}
+main{max-width:1050px;margin:auto;padding:30px 20px;min-height:65vh}
+h1,h2,h3{line-height:1.25;color:var(--blue)}
+a{color:var(--blue)}
+.hero{background:var(--blue);color:#fff;padding:70px 40px;border-radius:4px 60px 4px 4px}
+.hero h1{color:#fff;font-size:clamp(2rem,5vw,3.2rem);max-width:17ch;margin-top:0}
+.btn,.filters button{display:inline-block;background:var(--sky);color:#06213d;border:0;padding:11px 22px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+article{border-top:3px solid var(--sky);background:var(--pale);padding:4px 20px 18px}
+figure{margin:0;aspect-ratio:4/3;background:var(--pale);display:grid;place-items:center}
+figure img{width:100%;height:100%;object-fit:cover}
+figure[hidden]{display:none}
+.filters button{margin:0 8px 8px 0;background:var(--pale)}
+.filters button.on{background:var(--sky)}
+form{max-width:460px}
+label{display:block;margin-bottom:12px}
+input,select,textarea{display:block;width:100%;padding:9px;font:inherit;border:1px solid #8aa}
+footer{background:var(--ink);color:#fff;text-align:center;padding:20px}
+footer a{color:#fff}
+.wa{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;background:#128c4a;display:grid;place-items:center;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #128c4a99}100%{box-shadow:0 0 0 18px #128c4a00}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.hero>*{animation:rise .8s both}.hero p{animation-delay:.2s}.hero .btn{animation-delay:.4s}
+.hero{background:linear-gradient(120deg,var(--blue),#063563,var(--blue));background-size:200%;animation:shift 10s infinite alternate}
+@keyframes shift{to{background-position:100%}}
+.seen{animation:rise .7s both}
+article,figure{transition:transform .25s}article:hover,figure:hover{transform:translateY(-6px)}
+figure{cursor:pointer}
+.steps li{margin-bottom:12px}
+dialog{border:0;padding:16px;width:min(90vw,700px);text-align:center}dialog::backdrop{background:#000c}dialog img{max-width:100%;max-height:70vh}
+footer{padding-bottom:90px!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:900px){#menu{display:block}nav{display:none;width:100%}nav.open{display:block}nav a{display:block;margin:10px 0}header img{width:170px}}
