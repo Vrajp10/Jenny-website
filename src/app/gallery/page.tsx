@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
+import { createClient } from "@supabase/supabase-js";
 import { GalleryShowcase } from "@/components/GalleryShowcase";
-import { galleryCategories, galleryItems } from "@/lib/gallery";
+import {
+  galleryCategories,
+  galleryItems as placeholderItems,
+  type GalleryCategory,
+  type GalleryItem,
+} from "@/lib/gallery";
+import type { Database } from "@/lib/supabase/database.types";
 
 export const metadata: Metadata = {
   title: "Work samples",
@@ -8,6 +15,66 @@ export const metadata: Metadata = {
     "Browse wedding, family and event photography samples from Jenny Digital Studio in Raopura, Vadodara.",
   alternates: { canonical: "/gallery" },
 };
+
+function mapCategory(dbCategory: string): GalleryCategory {
+  if (dbCategory === "wedding") return "wedding";
+  if (dbCategory === "family" || dbCategory === "maternity" || dbCategory === "portrait") {
+    return "family";
+  }
+  return "event";
+}
+
+function categoryLabel(cat: GalleryCategory): string {
+  if (cat === "wedding") return "Wedding";
+  if (cat === "family") return "Family";
+  return "Event";
+}
+
+async function fetchPublishedGallery(): Promise<GalleryItem[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  if (!url || !key) return placeholderItems;
+
+  try {
+    const supabase = createClient<Database>(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    const { data, error } = await supabase
+      .from("gallery_photos")
+      .select("id, title, category, storage_path, width, height, alt_text")
+      .eq("is_published", true)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+
+    if (error || !data || data.length === 0) {
+      return placeholderItems;
+    }
+
+    return data.map((row) => {
+      const cat = mapCategory(row.category);
+      const w = row.width && row.width > 0 ? row.width : 4;
+      const h = row.height && row.height > 0 ? row.height : 3;
+      const { data: pub } = supabase.storage
+        .from("public-gallery")
+        .getPublicUrl(row.storage_path);
+
+      return {
+        id: row.id,
+        title: row.title,
+        category: cat,
+        categoryLabel: categoryLabel(cat),
+        orientation: h > w ? "portrait" : "landscape",
+        aspectWidth: w,
+        aspectHeight: h,
+        src: pub.publicUrl,
+        alt: row.alt_text || row.title,
+      };
+    });
+  } catch {
+    return placeholderItems;
+  }
+}
 
 export default async function GalleryPage({
   searchParams,
@@ -18,6 +85,7 @@ export default async function GalleryPage({
   const selected = Array.isArray(category) ? category[0] : category;
   const initialFilter =
     galleryCategories.find((c) => c.value === selected)?.value ?? "all";
+  const items = await fetchPublishedGallery();
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
@@ -36,7 +104,7 @@ export default async function GalleryPage({
 
       <GalleryShowcase
         key={initialFilter}
-        items={galleryItems}
+        items={items}
         initialFilter={initialFilter}
       />
     </div>

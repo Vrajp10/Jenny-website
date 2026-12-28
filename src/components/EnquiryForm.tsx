@@ -2,6 +2,7 @@
 
 import { CheckCircle2, Loader2, MessageCircle, Send } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { BookedDatePicker } from "@/components/BookedDatePicker";
 import { services } from "@/lib/services";
 import { buildWhatsAppUrl } from "@/lib/site";
 
@@ -69,6 +70,11 @@ export function EnquiryForm() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!eventDate) {
+      setFieldErrors({ eventDate: "Please choose an available event date." });
+      setFormError("Please check the highlighted fields and try again.");
+      return;
+    }
     setSubmitting(true);
     setFormError(null);
     setFieldErrors({});
@@ -288,17 +294,12 @@ export function EnquiryForm() {
         >
           Event date <span className="text-brand-blue">*</span>
         </label>
-        <input
+        <BookedDatePicker
           id="enquiry-date"
-          name="eventDate"
-          type="date"
-          required
-          min={todayIso}
-          suppressHydrationWarning
-          aria-invalid={Boolean(fieldErrors.eventDate)}
           value={eventDate}
-          onChange={(e) => setEventDate(e.target.value)}
-          className="block w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-base text-navy focus:border-brand-blue"
+          onChange={setEventDate}
+          minDate={todayIso}
+          invalid={Boolean(fieldErrors.eventDate)}
         />
         {fieldErrors.eventDate && (
           <p className="mt-1 text-xs font-medium text-red-700">

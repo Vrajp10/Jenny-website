@@ -17,6 +17,8 @@ import {
   MapPin,
   Menu,
   Phone,
+  ShieldCheck,
+  UserCircle2,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -24,6 +26,12 @@ import { type AuthMode } from "@/components/AuthForm";
 import { AuthModal } from "@/components/AuthModal";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { siteConfig } from "@/lib/site";
+
+interface HeaderUser {
+  id: string;
+  email: string;
+  role: "customer" | "admin";
+}
 
 const navIcons: Record<string, typeof Home> = {
   "/": Home,
@@ -40,12 +48,28 @@ export function Header() {
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [authModalOpenPath, setAuthModalOpenPath] = useState<string | null>(null);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
+  const [user, setUser] = useState<HeaderUser | null>(null);
   const signInButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const closeMenuButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const menuOpen = openPath === pathname;
   const authModalOpen = authModalOpenPath === pathname;
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { user: null }))
+      .then((data: { user?: HeaderUser | null }) => {
+        if (active) setUser(data.user ?? null);
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   const openAuthModal = (mode: AuthMode) => {
     setAuthMode(mode);
@@ -58,7 +82,6 @@ export function Header() {
     requestAnimationFrame(() => menuButtonRef.current?.focus());
   };
 
-  // Close mobile drawer on Escape key and prevent background scroll while open
   useEffect(() => {
     if (!menuOpen) return;
 
@@ -95,20 +118,34 @@ export function Header() {
               width={220}
               height={52}
               priority
-              className="mix-blend-multiply h-8 w-auto max-w-[148px] object-contain sm:h-10 sm:max-w-none xl:h-11"
+              className="h-8 w-auto max-w-[148px] object-contain mix-blend-multiply sm:h-10 sm:max-w-none xl:h-11"
             />
           </Link>
 
-          {/* Compact mobile / tablet controls (up to 1279px so nav never wraps) */}
+          {/* Compact mobile / tablet controls */}
           <div className="flex shrink-0 items-center gap-2 xl:hidden">
-            <button
-              type="button"
-              onClick={() => openAuthModal("login")}
-              className="studio-btn inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-brand-blue px-3.5 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-xs hover:bg-navy sm:px-4"
-            >
-              <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Log in</span>
-            </button>
+            {user ? (
+              <Link
+                href={user.role === "admin" ? "/admin" : "/account"}
+                className="studio-btn inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-navy px-3.5 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-xs hover:bg-brand-blue sm:px-4"
+              >
+                {user.role === "admin" ? (
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-brand-sky" aria-hidden="true" />
+                ) : (
+                  <UserCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>{user.role === "admin" ? "Admin" : "Account"}</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAuthModal("login")}
+                className="studio-btn inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-brand-blue px-3.5 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-xs hover:bg-navy sm:px-4"
+              >
+                <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Log in</span>
+              </button>
+            )}
 
             <button
               ref={menuButtonRef}
@@ -151,21 +188,42 @@ export function Header() {
               })}
             </nav>
 
-            <button
-              ref={signInButtonRef}
-              type="button"
-              onClick={() => openAuthModal("login")}
-              className="studio-btn ml-2 inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-md bg-brand-blue px-4 py-2 text-sm font-semibold whitespace-nowrap text-white hover:bg-navy"
-            >
-              <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Log in</span>
-            </button>
+            {user ? (
+              <div className="ml-2 flex items-center gap-2">
+                {user.role === "admin" && (
+                  <Link
+                    href="/admin"
+                    className="studio-btn inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-md bg-navy px-4 py-2 text-sm font-semibold whitespace-nowrap text-white hover:bg-brand-blue"
+                  >
+                    <ShieldCheck className="h-4 w-4 text-brand-sky" aria-hidden="true" />
+                    <span>Admin</span>
+                  </Link>
+                )}
+                <Link
+                  href="/account"
+                  className="studio-btn inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-md border border-border-soft bg-white px-3.5 py-2 text-sm font-semibold whitespace-nowrap text-navy hover:bg-ice hover:text-brand-blue"
+                >
+                  <UserCircle2 className="h-4 w-4 text-brand-blue" aria-hidden="true" />
+                  <span>Account</span>
+                </Link>
+              </div>
+            ) : (
+              <button
+                ref={signInButtonRef}
+                type="button"
+                onClick={() => openAuthModal("login")}
+                className="studio-btn ml-2 inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-md bg-brand-blue px-4 py-2 text-sm font-semibold whitespace-nowrap text-white hover:bg-navy"
+              >
+                <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Log in</span>
+              </button>
+            )}
           </div>
         </div>
         <ScrollProgress />
       </header>
 
-      {/* Attractive slide-over mobile / tablet drawer sheet */}
+      {/* Slide-over mobile / tablet drawer sheet */}
       {menuOpen && (
         <div
           className="fixed inset-0 z-50 flex justify-end xl:hidden"
@@ -173,27 +231,24 @@ export function Header() {
           aria-modal="true"
           aria-label="Site navigation"
         >
-          {/* Dimmed blurred backdrop */}
           <div
             aria-hidden="true"
             onClick={closeMenu}
             className="animate-studio-backdrop fixed inset-0 bg-navy/55 backdrop-blur-[2px]"
           />
 
-          {/* Slide-in panel */}
           <nav
             id="primary-navigation"
             aria-label="Mobile navigation"
             className="animate-studio-sheet relative flex h-dvh w-[86vw] max-w-[340px] flex-col border-t-4 border-t-brand-sky bg-white shadow-2xl"
           >
-            {/* Sheet header */}
             <div className="flex items-center justify-between gap-3 border-b border-border-soft px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3.5">
               <Image
                 src="/images/logo.png"
                 alt={siteConfig.name}
                 width={150}
                 height={36}
-                className="mix-blend-multiply h-7 w-auto object-contain"
+                className="h-7 w-auto object-contain mix-blend-multiply"
               />
               <button
                 ref={closeMenuButtonRef}
@@ -206,7 +261,6 @@ export function Header() {
               </button>
             </div>
 
-            {/* Scrollable nav links */}
             <div className="flex-1 overflow-y-auto px-3 py-4">
               <ul className="space-y-1">
                 {siteConfig.navLinks.map((link, index) => {
@@ -263,24 +317,46 @@ export function Header() {
               </ul>
             </div>
 
-            {/* Pinned bottom actions + quick contact */}
             <div className="border-t border-border-soft bg-surface px-4 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => openAuthModal("login")}
-                  className="studio-btn min-h-[44px] rounded-xl bg-brand-blue px-4 py-2.5 text-center text-sm font-semibold text-white shadow-xs hover:bg-navy"
-                >
-                  Log in
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openAuthModal("signup")}
-                  className="studio-btn min-h-[44px] rounded-xl border border-border-soft bg-white px-4 py-2.5 text-center text-sm font-semibold text-navy hover:bg-ice hover:text-brand-blue"
-                >
-                  Sign up
-                </button>
-              </div>
+              {user ? (
+                <div className="grid grid-cols-1 gap-2">
+                  {user.role === "admin" && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setOpenPath(null)}
+                      className="studio-btn flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-blue"
+                    >
+                      <ShieldCheck className="h-4 w-4 text-brand-sky" aria-hidden="true" />
+                      <span>Open Admin Panel</span>
+                    </Link>
+                  )}
+                  <Link
+                    href="/account"
+                    onClick={() => setOpenPath(null)}
+                    className="studio-btn flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border-soft bg-white px-4 py-2.5 text-sm font-semibold text-navy hover:bg-ice hover:text-brand-blue"
+                  >
+                    <UserCircle2 className="h-4 w-4 text-brand-blue" aria-hidden="true" />
+                    <span>My Account</span>
+                  </Link>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal("login")}
+                    className="studio-btn min-h-[44px] rounded-xl bg-brand-blue px-4 py-2.5 text-center text-sm font-semibold text-white shadow-xs hover:bg-navy"
+                  >
+                    Log in
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal("signup")}
+                    className="studio-btn min-h-[44px] rounded-xl border border-border-soft bg-white px-4 py-2.5 text-center text-sm font-semibold text-navy hover:bg-ice hover:text-brand-blue"
+                  >
+                    Sign up
+                  </button>
+                </div>
+              )}
 
               <div className="mt-3.5 grid grid-cols-3 gap-2">
                 <a

@@ -85,7 +85,12 @@ export function AuthModal({
         </div>
 
         <div className="px-6 py-6 sm:px-7">
-          <AuthForm mode={mode} onModeChange={onModeChange} variant="modal" />
+          <AuthForm
+            mode={mode}
+            onModeChange={onModeChange}
+            variant="modal"
+            onAuthenticated={handleClose}
+          />
         </div>
       </div>
     </div>

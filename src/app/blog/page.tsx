@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { createClient } from "@supabase/supabase-js";
 import { Reveal } from "@/components/Reveal";
-import { blogPosts } from "@/lib/blog";
+import { blogPosts as fallbackPosts, type BlogPost } from "@/lib/blog";
+import type { Database } from "@/lib/supabase/database.types";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -10,7 +14,35 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
-export default function BlogPage() {
+async function fetchPublishedBlogPosts(): Promise<BlogPost[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  if (!url || !key) return fallbackPosts;
+
+  try {
+    const supabase = createClient<Database>(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    const { data, error } = await supabase
+      .from("blog_posts")
+      .select("slug, title, excerpt, category")
+      .eq("is_published", true)
+      .order("published_at", { ascending: false });
+
+    if (error || !data || data.length === 0) {
+      return fallbackPosts;
+    }
+
+    return data;
+  } catch {
+    return fallbackPosts;
+  }
+}
+
+export default async function BlogPage() {
+  const posts = await fetchPublishedBlogPosts();
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="max-w-2xl">
@@ -26,7 +58,7 @@ export default function BlogPage() {
       </div>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {blogPosts.map((post, index) => (
+        {posts.map((post, index) => (
           <Reveal key={post.slug} delay={index * 90} className="h-full">
             <article className="studio-card flex h-full flex-col rounded-xl border border-border-soft border-t-4 border-t-brand-sky bg-surface p-6">
               <p className="text-xs font-semibold tracking-wide text-brand-blue uppercase">
