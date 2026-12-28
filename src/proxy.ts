@@ -44,7 +44,9 @@ export async function proxy(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
   const needsAuth =
-    pathname.startsWith("/admin") || pathname.startsWith("/account");
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/account") ||
+    pathname.startsWith("/galleries");
 
   if (needsAuth && !user) {
     const loginUrl = request.nextUrl.clone();

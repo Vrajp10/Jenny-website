@@ -28,8 +28,8 @@ Built with **Next.js (App Router, Turbopack)**, **TypeScript**, **Tailwind CSS**
 | --- | --- | --- |
 | **Phase 1** | Next.js App Router migration, responsive navy/blue design, Bricolage Grotesque & Source Sans 3 typography, shared header/footer/WhatsApp button, masonry gallery with filters & swipe/keyboard lightbox, photo placeholders, legacy `.html` redirects, SEO metadata, generated Open Graph image, `sitemap.xml`, `robots.txt`, `PhotographyBusiness` JSON-LD, Login/Sign-up modal & pages (UI preview) | Done |
 | **Phase 2** | Server-validated enquiry API (`POST /api/enquiry`), Zod validation, honeypot & submit-time spam protection, salted IP rate limiting in Supabase, save-first persistence (`public.enquiries`), Resend studio notification + optional customer confirmation email, email-failure fallback, hybrid WhatsApp button with reference ID | Done |
-| **Phase 3** | Passwordless email OTP login (`{{ .Token }}` via Resend SMTP) + Google OAuth, resend-code cooldown, wrong/expired code states, logout, role-protected admin panel (enquiries, gallery photos, blog posts, booked dates), public booked-date picker (dates only, no customer details) | Next |
-| **Phase 4** | Private client galleries (`client-galleries` bucket + expiring signed URLs), customer album photo selection & submission, studio email notification | Planned |
+| **Phase 3** | Passwordless email OTP login (`{{ .Token }}` via Resend SMTP) + Google OAuth, resend-code cooldown, wrong/expired code states, logout, role-protected admin panel (enquiries, gallery photos, blog posts, booked dates), public booked-date picker (dates only, no customer details) | Done |
+| **Phase 4** | Private client galleries (`client-galleries` bucket + expiring signed URLs), customer album photo selection & submission, studio email notification, verified cross-customer RLS isolation | Done |
 
 ---
 
@@ -180,6 +180,7 @@ npm run start
 | `RESEND_API_KEY` | **Server only** | Resend API key for transactional emails |
 | `RESEND_FROM_EMAIL` | **Server only** | Verified sender address, e.g. `Jenny Digital Studio <hello@yourdomain.com>` |
 | `STUDIO_NOTIFICATION_EMAIL` | **Server only** | Studio inbox receiving new enquiry and album-selection emails |
+| `ADMIN_EMAILS` | **Server only** | Comma-separated verified emails automatically granted `admin` role on sign-in |
 
 Never prefix secret keys with `NEXT_PUBLIC_` and never commit them to Git.
 

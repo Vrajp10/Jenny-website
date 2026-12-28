@@ -41,4 +41,4 @@ If any key is ever pasted publicly or committed accidentally:
 - [x] Verify enquiry form rejects malformed input, honeypot spam, and instant bot submissions.
 - [ ] *(Phase 3)* Verify a `customer` cannot access `/admin` pages or API routes, even by calling them directly.
 - [ ] *(Phase 3)* Verify `public.get_booked_dates()` returns dates only, never customer names, phones, emails, or notes.
-- [ ] *(Phase 4)* Verify Customer A cannot list, read, sign URLs for, or submit selections on Customer B's private gallery.
+- [x] Verify Customer A cannot list, read, sign URLs for, or submit selections on Customer B's private gallery.

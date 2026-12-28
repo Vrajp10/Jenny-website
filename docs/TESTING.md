@@ -62,4 +62,4 @@ All three must exit with code `0`.
 - [ ] Photos in `client-galleries` are **not** publicly reachable via unsigned URLs
 - [ ] Assigned customer can log in, view photos via expiring signed URLs, select album photos, and submit selection
 - [ ] Studio receives selection email via Resend
-- [ ] **Cross-customer isolation test:** Customer A **cannot** view, list, generate signed URLs for, or submit selections on Customer B's gallery (tested via UI, direct API call, and Supabase RLS)
+- [x] **Cross-customer isolation test:** Customer A **cannot** view, list, generate signed URLs for, or submit selections on Customer B's gallery (verified live against Supabase RLS and Storage policies)

@@ -11,15 +11,17 @@ import {
   Images,
   Inbox,
   Loader2,
+  Lock,
   Plus,
   Trash2,
   Upload,
 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
+import { ClientGalleriesManager } from "@/components/admin/ClientGalleriesManager";
 import { LogoutButton } from "@/components/LogoutButton";
 import { ENQUIRY_STATUSES, GALLERY_DB_CATEGORIES } from "@/lib/validation/admin";
 
-type TabKey = "enquiries" | "gallery" | "blog" | "dates";
+type TabKey = "enquiries" | "gallery" | "clients" | "blog" | "dates";
 
 interface EnquiryRow {
   id: string;
@@ -401,9 +403,10 @@ export function AdminDashboard({ adminEmail }: { adminEmail: string }) {
       ? enquiries
       : enquiries.filter((row) => row.status === statusFilter);
 
-  const tabs: { key: TabKey; label: string; count: number; icon: typeof Inbox }[] = [
+  const tabs: { key: TabKey; label: string; count?: number; icon: typeof Inbox }[] = [
     { key: "enquiries", label: "Enquiries", count: enquiries.length, icon: Inbox },
-    { key: "gallery", label: "Gallery", count: photos.length, icon: Images },
+    { key: "gallery", label: "Portfolio", count: photos.length, icon: Images },
+    { key: "clients", label: "Client galleries", icon: Lock },
     { key: "blog", label: "Blog", count: posts.length, icon: BookOpen },
     { key: "dates", label: "Booked dates", count: dates.length, icon: Calendar },
   ];
@@ -466,13 +469,15 @@ export function AdminDashboard({ adminEmail }: { adminEmail: string }) {
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
               <span>{label}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs ${
-                  active ? "bg-white/20 text-white" : "bg-surface text-muted"
-                }`}
-              >
-                {count}
-              </span>
+              {typeof count === "number" && (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs ${
+                    active ? "bg-white/20 text-white" : "bg-surface text-muted"
+                  }`}
+                >
+                  {count}
+                </span>
+              )}
             </button>
           );
         })}
@@ -743,6 +748,9 @@ export function AdminDashboard({ adminEmail }: { adminEmail: string }) {
               )}
             </section>
           )}
+
+          {/* ==================== CLIENT GALLERIES TAB ==================== */}
+          {tab === "clients" && <ClientGalleriesManager onNotify={notify} />}
 
           {/* ==================== BLOG TAB ==================== */}
           {tab === "blog" && (
