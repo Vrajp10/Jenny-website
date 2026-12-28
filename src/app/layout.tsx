@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Source_Sans_3 } from "next/font/google";
+import { Merriweather, Mulish } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { LocalBusinessJsonLd } from "@/components/LocalBusinessJsonLd";
@@ -7,15 +7,16 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { getSiteUrl, siteConfig } from "@/lib/site";
 import "./globals.css";
 
-const bricolageGrotesque = Bricolage_Grotesque({
+const mulish = Mulish({
   subsets: ["latin"],
-  variable: "--font-bricolage-grotesque",
+  variable: "--font-mulish",
   display: "swap",
 });
 
-const sourceSans3 = Source_Sans_3({
+const merriweather = Merriweather({
+  weight: ["300", "400", "700"],
   subsets: ["latin"],
-  variable: "--font-source-sans-3",
+  variable: "--font-merriweather",
   display: "swap",
 });
 
@@ -76,9 +77,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bricolageGrotesque.variable} ${sourceSans3.variable} overflow-x-clip`}
+      className={`${mulish.variable} ${merriweather.variable} overflow-x-clip`}
     >
-      <body className="flex min-h-dvh flex-col overflow-x-clip bg-white text-ink">
+      <body className="flex min-h-dvh flex-col overflow-x-clip bg-paper text-ink">
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

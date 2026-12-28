@@ -82,7 +82,7 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b-2 border-brand-sky bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
+      <header className="sticky top-0 z-40 border-b border-border-soft bg-paper/95 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
           <Link
             href="/"
@@ -95,7 +95,7 @@ export function Header() {
               width={220}
               height={52}
               priority
-              className="h-8 w-auto max-w-[148px] object-contain sm:h-10 sm:max-w-none xl:h-11"
+              className="mix-blend-multiply h-8 w-auto max-w-[148px] object-contain sm:h-10 sm:max-w-none xl:h-11"
             />
           </Link>
 
@@ -193,7 +193,7 @@ export function Header() {
                 alt={siteConfig.name}
                 width={150}
                 height={36}
-                className="h-7 w-auto object-contain"
+                className="mix-blend-multiply h-7 w-auto object-contain"
               />
               <button
                 ref={closeMenuButtonRef}

@@ -19,10 +19,11 @@ import {
 
 interface GalleryShowcaseProps {
   items: GalleryItem[];
+  initialFilter?: "all" | GalleryCategory;
 }
 
-export function GalleryShowcase({ items }: GalleryShowcaseProps) {
-  const [activeFilter, setActiveFilter] = useState<"all" | GalleryCategory>("all");
+export function GalleryShowcase({ items, initialFilter = "all" }: GalleryShowcaseProps) {
+  const [activeFilter, setActiveFilter] = useState<"all" | GalleryCategory>(initialFilter);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [slideDirection, setSlideDirection] = useState<"none" | "next" | "prev">("none");
   const touchStartX = useRef<number | null>(null);

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { GalleryShowcase } from "@/components/GalleryShowcase";
-import { galleryItems } from "@/lib/gallery";
+import { galleryCategories, galleryItems } from "@/lib/gallery";
 
 export const metadata: Metadata = {
   title: "Work samples",
@@ -9,7 +9,16 @@ export const metadata: Metadata = {
   alternates: { canonical: "/gallery" },
 };
 
-export default function GalleryPage() {
+export default async function GalleryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string | string[] }>;
+}) {
+  const { category } = await searchParams;
+  const selected = Array.isArray(category) ? category[0] : category;
+  const initialFilter =
+    galleryCategories.find((c) => c.value === selected)?.value ?? "all";
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="mb-8 max-w-2xl">
@@ -25,7 +34,11 @@ export default function GalleryPage() {
         </p>
       </div>
 
-      <GalleryShowcase items={galleryItems} />
+      <GalleryShowcase
+        key={initialFilter}
+        items={galleryItems}
+        initialFilter={initialFilter}
+      />
     </div>
   );
 }

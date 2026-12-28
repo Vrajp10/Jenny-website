@@ -2,6 +2,7 @@
 
 @theme inline {
   --color-navy: #0B1F3A;
+  --color-paper: #f3f3f5;
   --color-brand-blue: #0852a0;
   --color-brand-sky: #0a9bdc;
   --color-ice: #eef6fc;
@@ -9,8 +10,8 @@
   --color-ink: #132238;
   --color-muted: #4a5c72;
   --color-border-soft: #d4e2ee;
-  --font-sans: var(--font-source-sans-3), "Source Sans 3", system-ui, sans-serif;
-  --font-heading: var(--font-bricolage-grotesque), "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: var(--font-merriweather), Georgia, serif;
+  --font-heading: var(--font-mulish), system-ui, sans-serif;
 }
 
 :root {
@@ -24,9 +25,9 @@ html {
 }
 
 body {
-  background-color: #ffffff;
+  background-color: #f3f3f5;
   color: #132238;
-  font-family: var(--font-source-sans-3), "Source Sans 3", system-ui, sans-serif;
+  font-family: var(--font-merriweather), Georgia, serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
@@ -38,9 +39,28 @@ a, button, input, select, textarea, [role="tab"] {
   -webkit-tap-highlight-color: rgba(10, 155, 220, 0.16);
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-bricolage-grotesque), "Bricolage Grotesque", system-ui, sans-serif;
-  color: #0B1F3A;
+/* In the base layer so utilities such as text-white can override it */
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-mulish), system-ui, sans-serif;
+    color: #0B1F3A;
+  }
+
+  /* Wide, light editorial headings with responsive tracking for narrow phones */
+  main h1,
+  main h2.tracked {
+    font-weight: 300;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 640px) {
+    main h1,
+    main h2.tracked {
+      letter-spacing: 0.22em;
+    }
+  }
 }
 
 /* Strong, consistent keyboard focus indicator */
@@ -227,8 +247,35 @@ h1, h2, h3, h4, h5, h6 {
   animation: studio-slide-next 0.28s var(--ease-studio) both;
 }
 
+@keyframes studio-scroll-cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+    opacity: 0;
+  }
+  35% {
+    transform: scaleY(1);
+    transform-origin: top;
+    opacity: 1;
+  }
+  70% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+    opacity: 0;
+  }
+}
+
 .animate-studio-slide-prev {
   animation: studio-slide-prev 0.28s var(--ease-studio) both;
+}
+
+.animate-studio-scroll-cue {
+  animation: studio-scroll-cue 2.4s var(--ease-studio) infinite;
 }
 
 /* Tactile studio cards & buttons */
