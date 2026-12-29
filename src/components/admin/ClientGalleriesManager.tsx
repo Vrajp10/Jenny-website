@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Check,
+  Copy,
   ExternalLink,
   FolderPlus,
   Loader2,
@@ -78,6 +79,19 @@ export function ClientGalleriesManager({
   const [activePhotos, setActivePhotos] = useState<GalleryPhoto[]>([]);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const copyGalleryLink = async (id: string) => {
+    const shareUrl = `${window.location.origin}/galleries/${id}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedId(id);
+      onNotify("ok", "Private gallery link copied to clipboard.");
+      window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2500);
+    } catch {
+      onNotify("err", "Could not copy link — copy it from the address bar.");
+    }
+  };
 
   useEffect(() => {
     let alive = true;
@@ -231,7 +245,13 @@ export function ClientGalleriesManager({
     onNotify("ok", "Private photo deleted.");
   };
 
-  const handleDeleteGallery = async (id: string) => {
+  const handleDeleteGallery = async (id: string, galleryTitle: string) => {
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm(`Delete "${galleryTitle}" and all its private photos? This cannot be undone.`)
+    ) {
+      return;
+    }
     const res = await fetch(`/api/admin/client-galleries/${id}`, {
       method: "DELETE",
     });
@@ -269,14 +289,28 @@ export function ClientGalleriesManager({
             <span>Back to all client galleries</span>
           </button>
 
-          <Link
-            href={`/galleries/${activeGallery.id}`}
-            target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-md border border-border-soft bg-white px-3.5 py-2 font-heading text-xs font-semibold text-navy hover:bg-ice hover:text-brand-blue"
-          >
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Preview client view</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => copyGalleryLink(activeGallery.id)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-border-soft bg-white px-3.5 py-2 font-heading text-xs font-semibold text-navy hover:bg-ice hover:text-brand-blue"
+            >
+              {copiedId === activeGallery.id ? (
+                <Check className="h-3.5 w-3.5 text-[#128c4a]" aria-hidden="true" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{copiedId === activeGallery.id ? "Copied" : "Copy link"}</span>
+            </button>
+            <Link
+              href={`/galleries/${activeGallery.id}`}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 rounded-md border border-border-soft bg-white px-3.5 py-2 font-heading text-xs font-semibold text-navy hover:bg-ice hover:text-brand-blue"
+            >
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Preview client view</span>
+            </Link>
+          </div>
         </div>
 
         <div className="rounded-2xl border border-border-soft bg-white p-6 shadow-xs">
@@ -532,6 +566,18 @@ export function ClientGalleriesManager({
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
+                  onClick={() => copyGalleryLink(g.id)}
+                  className="inline-flex items-center gap-1 rounded-md border border-border-soft bg-white px-3 py-2 font-heading text-xs font-semibold text-navy hover:bg-ice"
+                >
+                  {copiedId === g.id ? (
+                    <Check className="h-3.5 w-3.5 text-[#128c4a]" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>{copiedId === g.id ? "Copied" : "Copy link"}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => openGallery(g.id)}
                   className="studio-btn rounded-md bg-navy px-4 py-2 font-heading text-xs font-semibold text-white hover:bg-brand-blue"
                 >
@@ -539,7 +585,7 @@ export function ClientGalleriesManager({
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDeleteGallery(g.id)}
+                  onClick={() => handleDeleteGallery(g.id, g.title)}
                   className="inline-flex items-center gap-1 rounded-md border border-red-200 px-3 py-2 font-heading text-xs font-semibold text-red-700 hover:bg-red-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
