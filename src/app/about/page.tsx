@@ -26,7 +26,8 @@ export default function AboutPage() {
             className="animate-studio-rise mt-5 max-w-2xl text-lg leading-relaxed text-ink"
           >
             Jenny Digital Studio is a photography and videography studio in
-            Vadodara, covering weddings, family occasions and business work.
+            Raopura, Vadodara with 20+ years of experience covering weddings,
+            family occasions and business work across the city.
           </p>
 
           <Reveal delay={100}>

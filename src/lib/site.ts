@@ -2,7 +2,7 @@ export const siteConfig = {
   name: "Jenny Digital Studio",
   tagline: "Photography and videography studio in Raopura, Vadodara.",
   description:
-    "Photography and videography studio in Raopura, Vadodara covering weddings, engagements, events, maternity, newborn, family portraits, corporate shoots, and photo editing.",
+    "Photography and videography studio in Raopura, Vadodara with 20+ years of experience covering weddings, engagements, events, maternity, newborn, family portraits, corporate shoots, and photo editing.",
   address: {
     full: "Satguru Complex, Navrang Cinema Road, Madhvani Classes Lane, B/h Pooja Plus Showroom, Raopura, Vadodara 390001",
     streetAddress:
@@ -19,6 +19,7 @@ export const siteConfig = {
   whatsappDefaultMessage: "Hello, I want to book a shoot",
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Jenny+Digital+Studio+Raopura+Vadodara",
+  googleProfileUrl: "https://share.google/p1ZojRIpirT7ewFIU",
   instagramUrl: "https://www.instagram.com/jennydigitalstudio",
   instagramHandle: "@jennydigitalstudio",
   hours: [

@@ -164,8 +164,8 @@ export default function HomePage() {
               className="mx-auto block h-px w-12 bg-brand-sky"
             />
             <p className="mt-8 text-xl leading-relaxed font-light text-white sm:text-2xl md:text-3xl md:leading-snug">
-              Covering weddings, family occasions and business work across
-              Vadodara with honest, timeless photography and film.
+              20+ years of covering weddings, family occasions and business work
+              across Vadodara with honest, timeless photography and film.
             </p>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-heading text-xs tracking-[0.24em] text-slate-300 uppercase">
               <span>Weddings</span>
@@ -415,7 +415,14 @@ export default function HomePage() {
             Save your date
           </h2>
           <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-muted sm:text-base">
-            {siteConfig.ratingSummary}
+            <a
+              href={siteConfig.googleProfileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-navy/25 underline-offset-4 transition-colors hover:text-brand-blue hover:decoration-brand-blue"
+            >
+              {siteConfig.ratingSummary}
+            </a>
           </p>
 
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">

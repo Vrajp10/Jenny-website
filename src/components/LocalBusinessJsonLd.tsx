@@ -21,7 +21,7 @@ export function LocalBusinessJsonLd() {
       addressCountry: siteConfig.address.country,
     },
     hasMap: siteConfig.mapsUrl,
-    sameAs: [siteConfig.instagramUrl],
+    sameAs: [siteConfig.instagramUrl, siteConfig.googleProfileUrl],
     openingHoursSpecification: siteConfig.hours.map((entry) => ({
       "@type": "OpeningHoursSpecification",
       dayOfWeek: entry.days,
