@@ -44,7 +44,9 @@ export default function ServicesPage() {
                     alt={service.imageAlt}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    className={`object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] ${
+                      service.imagePosition === "top" ? "object-top" : "object-center"
+                    }`}
                   />
                 ) : (
                   <PhotoPlaceholder

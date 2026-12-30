@@ -10,6 +10,7 @@ import {
   useState,
   type TouchEvent,
 } from "react";
+import { createPortal } from "react-dom";
 import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
 import {
   galleryCategories,
@@ -42,7 +43,7 @@ export function GalleryShowcase({ items, initialFilter = "all" }: GalleryShowcas
     setSelectedIndex(null);
     setSlideDirection("none");
     requestAnimationFrame(() => {
-      lastTriggerRef.current?.focus();
+      lastTriggerRef.current?.focus({ preventScroll: true });
     });
   }, []);
 
@@ -68,7 +69,7 @@ export function GalleryShowcase({ items, initialFilter = "all" }: GalleryShowcas
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeButtonRef.current?.focus();
+    closeButtonRef.current?.focus({ preventScroll: true });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -213,124 +214,128 @@ export function GalleryShowcase({ items, initialFilter = "all" }: GalleryShowcas
         ))}
       </div>
 
-      {/* Accessible Lightbox Modal */}
-      {selectedItem && selectedIndex !== null && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="lightbox-title"
-          className="animate-studio-backdrop fixed inset-0 z-50 flex items-center justify-center bg-navy/95 px-3 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xs sm:p-6"
-          onClick={closeLightbox}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
+      {/* Accessible Lightbox Modal portaled to body so it always centers in the viewport */}
+      {selectedItem &&
+        selectedIndex !== null &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className="relative flex max-h-[92dvh] w-full max-w-4xl flex-col items-center"
-            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lightbox-title"
+            className="animate-studio-backdrop fixed inset-0 z-50 flex items-center justify-center bg-navy/95 px-3 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xs sm:p-6"
+            onClick={closeLightbox}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
           >
-            {/* Top bar */}
-            <div className="mb-3 flex w-full items-center justify-between gap-3 text-white">
-              <div key={selectedItem.id} className="animate-studio-fade min-w-0">
-                <h2
-                  id="lightbox-title"
-                  className="truncate font-heading text-base font-semibold text-white sm:text-lg"
+            <div
+              className="relative flex max-h-[92dvh] w-full max-w-4xl flex-col items-center"
+              onClick={(event) => event.stopPropagation()}
+            >
+              {/* Top bar */}
+              <div className="mb-3 flex w-full items-center justify-between gap-3 text-white">
+                <div key={selectedItem.id} className="animate-studio-fade min-w-0">
+                  <h2
+                    id="lightbox-title"
+                    className="truncate font-heading text-base font-semibold text-white sm:text-lg"
+                  >
+                    {selectedItem.title}
+                  </h2>
+                  <p className="text-xs text-slate-200 sm:text-sm">
+                    {selectedItem.categoryLabel} · {selectedIndex + 1} of{" "}
+                    {visibleItems.length}
+                  </p>
+                </div>
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  onClick={closeLightbox}
+                  aria-label="Close lightbox"
+                  className="studio-btn inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20"
                 >
-                  {selectedItem.title}
-                </h2>
-                <p className="text-xs text-slate-200 sm:text-sm">
-                  {selectedItem.categoryLabel} · {selectedIndex + 1} of{" "}
-                  {visibleItems.length}
-                </p>
-              </div>
-              <button
-                ref={closeButtonRef}
-                type="button"
-                onClick={closeLightbox}
-                aria-label="Close lightbox"
-                className="studio-btn inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            {/* Image frame preserving aspect ratio with directional slide transition */}
-            <div className="relative flex w-full items-center justify-center">
-              <button
-                type="button"
-                onClick={showPrevious}
-                aria-label="Previous photo"
-                className="studio-btn absolute left-0 z-10 hidden h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-navy/85 text-white hover:bg-brand-blue sm:inline-flex sm:-left-2"
-              >
-                <ChevronLeft className="h-6 w-6" aria-hidden="true" />
-              </button>
-
-              <div
-                key={selectedItem.id}
-                className={`${lightboxSlideClass} relative mx-auto max-h-[64dvh] overflow-hidden rounded-xl bg-surface shadow-2xl sm:max-h-[72dvh]`}
-                style={{
-                  aspectRatio: `${selectedItem.aspectWidth} / ${selectedItem.aspectHeight}`,
-                  width:
-                    selectedItem.orientation === "portrait"
-                      ? "min(86vw, 460px)"
-                      : "min(92vw, 760px)",
-                }}
-              >
-                {selectedItem.src ? (
-                  <Image
-                    src={selectedItem.src}
-                    alt={selectedItem.alt}
-                    fill
-                    sizes="(max-width: 768px) 92vw, 760px"
-                    className="object-contain"
-                    priority
-                  />
-                ) : (
-                  <PhotoPlaceholder
-                    label={selectedItem.title}
-                    sublabel={`${selectedItem.categoryLabel} · ${selectedItem.orientation === "portrait" ? "Portrait" : "Landscape"} placeholder — swipe or use arrow keys`}
-                    className="border-0"
-                  />
-                )}
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={showNext}
-                aria-label="Next photo"
-                className="studio-btn absolute right-0 z-10 hidden h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-navy/85 text-white hover:bg-brand-blue sm:inline-flex sm:-right-2"
-              >
-                <ChevronRight className="h-6 w-6" aria-hidden="true" />
-              </button>
-            </div>
+              {/* Image frame preserving aspect ratio with directional slide transition */}
+              <div className="relative flex w-full items-center justify-center">
+                <button
+                  type="button"
+                  onClick={showPrevious}
+                  aria-label="Previous photo"
+                  className="studio-btn absolute left-0 z-10 hidden h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-navy/85 text-white hover:bg-brand-blue sm:inline-flex sm:-left-2"
+                >
+                  <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+                </button>
 
-            {/* Mobile-only bottom navigation bar so controls never cover portrait images */}
-            <div className="mt-4 flex items-center gap-4 sm:hidden">
-              <button
-                type="button"
-                onClick={showPrevious}
-                aria-label="Previous photo"
-                className="studio-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-blue"
-              >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Prev</span>
-              </button>
-              <button
-                type="button"
-                onClick={showNext}
-                aria-label="Next photo"
-                className="studio-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-blue"
-              >
-                <span>Next</span>
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
+                <div
+                  key={selectedItem.id}
+                  className={`${lightboxSlideClass} relative mx-auto max-h-[64dvh] overflow-hidden rounded-xl bg-surface shadow-2xl sm:max-h-[72dvh]`}
+                  style={{
+                    aspectRatio: `${selectedItem.aspectWidth} / ${selectedItem.aspectHeight}`,
+                    width:
+                      selectedItem.orientation === "portrait"
+                        ? "min(86vw, 460px)"
+                        : "min(92vw, 760px)",
+                  }}
+                >
+                  {selectedItem.src ? (
+                    <Image
+                      src={selectedItem.src}
+                      alt={selectedItem.alt}
+                      fill
+                      sizes="(max-width: 768px) 92vw, 760px"
+                      className="object-contain"
+                      priority
+                    />
+                  ) : (
+                    <PhotoPlaceholder
+                      label={selectedItem.title}
+                      sublabel={`${selectedItem.categoryLabel} · ${selectedItem.orientation === "portrait" ? "Portrait" : "Landscape"} placeholder — swipe or use arrow keys`}
+                      className="border-0"
+                    />
+                  )}
+                </div>
 
-            <p className="mt-3 text-center text-xs text-slate-300">
-              Swipe left or right, or use ← / → arrow keys and Escape to close.
-            </p>
-          </div>
-        </div>
-      )}
+                <button
+                  type="button"
+                  onClick={showNext}
+                  aria-label="Next photo"
+                  className="studio-btn absolute right-0 z-10 hidden h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-navy/85 text-white hover:bg-brand-blue sm:inline-flex sm:-right-2"
+                >
+                  <ChevronRight className="h-6 w-6" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* Mobile-only bottom navigation bar so controls never cover portrait images */}
+              <div className="mt-4 flex items-center gap-4 sm:hidden">
+                <button
+                  type="button"
+                  onClick={showPrevious}
+                  aria-label="Previous photo"
+                  className="studio-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-blue"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>Prev</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={showNext}
+                  aria-label="Next photo"
+                  className="studio-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-blue"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <p className="mt-3 text-center text-xs text-slate-300">
+                Swipe left or right, or use ← / → arrow keys and Escape to close.
+              </p>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

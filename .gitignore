@@ -36,6 +36,9 @@ yarn-error.log*
 # Vercel
 .vercel
 
+# Huge raw original photo source folder (optimized WebP copies live in public/images/studio/)
+/public/images/WEBSITE/
+
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts

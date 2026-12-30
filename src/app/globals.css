@@ -118,7 +118,7 @@ a, button, input, select, textarea, [role="tab"] {
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
@@ -215,7 +215,7 @@ a, button, input, select, textarea, [role="tab"] {
 }
 
 .animate-studio-page {
-  animation: studio-page-in 0.38s var(--ease-studio) both;
+  animation: studio-page-in 0.38s var(--ease-studio) backwards;
 }
 
 .animate-studio-frame {

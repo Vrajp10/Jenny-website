@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Clock, MapPin } from "lucide-react";
-import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
 import { Reveal } from "@/components/Reveal";
 import { StudioStatus } from "@/components/StudioStatus";
 import { siteConfig } from "@/lib/site";
@@ -76,12 +76,14 @@ export default function AboutPage() {
         <div className="lg:col-span-5">
           <div
             style={{ animationDelay: "120ms" }}
-            className="animate-studio-frame group aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border-soft bg-surface shadow-sm"
+            className="animate-studio-frame relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border-soft bg-surface shadow-sm"
           >
-            <PhotoPlaceholder
-              label="Studio portrait placeholder"
-              sublabel="Optional photo of the studio interior or team in Raopura"
-              className="border-0 group-hover:bg-ice"
+            <Image
+              src="/images/studio/pre-wedding/08-jwf-8433.webp"
+              alt="Couple walking along a tree-lined garden path captured by Jenny Digital Studio"
+              fill
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              className="object-cover object-top"
             />
           </div>
         </div>

@@ -12,21 +12,26 @@ import type { Database } from "@/lib/supabase/database.types";
 export const metadata: Metadata = {
   title: "Work samples",
   description:
-    "Browse wedding, family and event photography samples from Jenny Digital Studio in Raopura, Vadodara.",
+    "Browse wedding, pre-wedding and event photography samples from Jenny Digital Studio in Raopura, Vadodara.",
   alternates: { canonical: "/gallery" },
 };
 
 function mapCategory(dbCategory: string): GalleryCategory {
   if (dbCategory === "wedding") return "wedding";
-  if (dbCategory === "family" || dbCategory === "maternity" || dbCategory === "portrait") {
-    return "family";
+  if (
+    dbCategory === "pre-wedding" ||
+    dbCategory === "family" ||
+    dbCategory === "maternity" ||
+    dbCategory === "portrait"
+  ) {
+    return "pre-wedding";
   }
   return "event";
 }
 
 function categoryLabel(cat: GalleryCategory): string {
   if (cat === "wedding") return "Wedding";
-  if (cat === "family") return "Family";
+  if (cat === "pre-wedding") return "Pre-wedding";
   return "Event";
 }
 
@@ -83,8 +88,9 @@ export default async function GalleryPage({
 }) {
   const { category } = await searchParams;
   const selected = Array.isArray(category) ? category[0] : category;
+  const normalizedSelected = selected === "family" ? "pre-wedding" : selected;
   const initialFilter =
-    galleryCategories.find((c) => c.value === selected)?.value ?? "all";
+    galleryCategories.find((c) => c.value === normalizedSelected)?.value ?? "all";
   const items = await fetchPublishedGallery();
 
   return (

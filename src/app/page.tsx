@@ -14,6 +14,7 @@ function HeroFrame({
   src = null,
   tone = "navy",
   priority = false,
+  objectPosition = "center",
   className,
 }: {
   label: string;
@@ -21,6 +22,7 @@ function HeroFrame({
   src?: string | null;
   tone?: "light" | "navy" | "slate";
   priority?: boolean;
+  objectPosition?: "top" | "center";
   className: string;
 }) {
   return (
@@ -32,7 +34,9 @@ function HeroFrame({
           fill
           priority={priority}
           sizes="(max-width: 1024px) 85vw, 45vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          className={`object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] ${
+            objectPosition === "top" ? "object-top" : "object-center"
+          }`}
         />
       ) : (
         <PhotoPlaceholder tone={tone} label={label} sublabel={sublabel} />
@@ -69,14 +73,16 @@ export default function HomePage() {
               <HeroFrame
                 tone="navy"
                 priority
-                label="Signature wedding frame"
-                sublabel="Hero photo placeholder (1600×1200 px)"
+                src="/images/studio/wedding/10-dsc07264.webp"
+                label="Bride and groom exchanging garlands during an evening ceremony with fireworks"
                 className="absolute top-[6%] right-0 h-[78%] w-[82%] rounded-sm shadow-xl"
               />
               <HeroFrame
                 tone="light"
-                label="Portrait frame"
-                sublabel="Secondary photo"
+                priority
+                src="/images/studio/wedding/11-fd-02-10.webp"
+                objectPosition="top"
+                label="Smiling bridal portrait with jewelry and mehndi"
                 className="absolute bottom-0 left-0 h-[46%] w-[44%] rounded-sm shadow-2xl ring-6 ring-paper sm:ring-8"
               />
               <div
@@ -166,7 +172,7 @@ export default function HomePage() {
               <span aria-hidden="true" className="text-brand-sky">
                 ·
               </span>
-              <span>Family</span>
+              <span>Pre-wedding</span>
               <span aria-hidden="true" className="text-brand-sky">
                 ·
               </span>
@@ -232,7 +238,7 @@ export default function HomePage() {
                 )}
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-navy/30 transition-colors duration-300 group-hover:bg-navy/50"
+                  className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/20 to-navy/10 transition-colors duration-300 group-hover:from-navy/90"
                 />
                 <div className="absolute inset-0 flex flex-col justify-between p-6 text-white sm:p-9">
                   <span className="font-heading text-xs font-semibold tracking-[0.3em] text-brand-sky uppercase">
@@ -283,7 +289,7 @@ export default function HomePage() {
                     aria-hidden="true"
                     className={`absolute inset-0 transition-colors duration-300 ${
                       work.cover
-                        ? "bg-navy/35 group-hover:bg-navy/55"
+                        ? "bg-gradient-to-t from-navy/80 via-navy/20 to-navy/10 group-hover:from-navy/90"
                         : idx === 0
                           ? "bg-navy/10 group-hover:bg-navy/25"
                           : "bg-brand-blue/0 group-hover:bg-brand-blue/8"
